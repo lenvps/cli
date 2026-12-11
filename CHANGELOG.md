@@ -1,0 +1,30 @@
+# Nhật ký thay đổi
+
+Ghi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản theo [SemVer](https://semver.org/lang/vi/).
+
+## [Chưa phát hành]
+
+## [0.1.0] - 2026-12-12
+
+Bản thử đầu tiên. Mới test với API giả (`httptest`), chưa chạy với máy chủ LenVPS thật.
+
+### Thêm
+
+- Tài khoản: `login` (đăng nhập qua trình duyệt, có `--no-browser`), `logout`, `whoami`, `workspace list|use`.
+- Project: `init`, `link`, `unlink`, `list`, `status`, `open`, `environment list|use|new|delete`.
+- Service: `add --repo|--image`, `service list|use|info|set|delete`.
+- Biến: `variables`, `variables --values`, `variables set|delete|import`; giá trị bí mật đọc từ stdin.
+- Deploy: `deploy [--commit] [--wait]`, `redeploy`, `rollback`, `cancel`, `deployments`.
+- Mạng: `domain list|add|remove|verify`, `tcp enable|disable`.
+- Tiện ích: `doctor`, `upgrade` (kiểm chữ ký Ed25519 và SHA-256), `completion`, `version`.
+- Mọi lệnh có `--json`. Token lưu trong kho khoá của hệ điều hành, hoặc file quyền `0600`.
+- Lọc mã điều khiển terminal trong mọi chữ đến từ máy chủ.
+
+### Chưa có
+
+- `logs`, `metrics`, `run`, `connect`, `ssh`, `db`, `up`, `usage`, `invoices`, `template`, `add --template`: chờ API.
+- Chưa có file build sẵn và chưa ký phát hành (chưa có khoá ký).
+- Chưa có LICENSE: còn chờ chốt giấy phép (KIEN-TRUC §12.5).
+
+[Chưa phát hành]: https://github.com/lenvps/cli/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/lenvps/cli/releases/tag/v0.1.0
