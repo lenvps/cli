@@ -152,3 +152,7 @@ make check          # gofmt, go vet, go test
 ```
 
 Mã chia theo tính năng: `internal/commands/<nhóm lệnh>`, client API ở `internal/api`, lọc terminal ở `internal/termsafe`, token ở `internal/credentials`. Test giả lập API bằng `httptest`, không cần máy chủ thật.
+
+## Giấy phép
+
+Phát hành theo [Apache License 2.0](LICENSE). Xem thêm [NOTICE](NOTICE).

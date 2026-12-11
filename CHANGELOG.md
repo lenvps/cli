@@ -4,6 +4,12 @@ Ghi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản 
 
 ## [Chưa phát hành]
 
+## [0.1.1] - 2026-12-12
+
+### Thêm
+
+- Giấy phép Apache-2.0: file `LICENSE`, `NOTICE`, mục "Giấy phép" trong README.
+
 ## [0.1.0] - 2026-12-12
 
 Bản thử đầu tiên. Mới test với API giả (`httptest`), chưa chạy với máy chủ LenVPS thật.
@@ -24,7 +30,7 @@ Bản thử đầu tiên. Mới test với API giả (`httptest`), chưa chạy 
 
 - `logs`, `metrics`, `run`, `connect`, `ssh`, `db`, `up`, `usage`, `invoices`, `template`, `add --template`: chờ API.
 - Chưa có file build sẵn và chưa ký phát hành (chưa có khoá ký).
-- Chưa có LICENSE: còn chờ chốt giấy phép (KIEN-TRUC §12.5).
 
-[Chưa phát hành]: https://github.com/lenvps/cli/compare/v0.1.0...HEAD
+[Chưa phát hành]: https://github.com/lenvps/cli/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/lenvps/cli/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/lenvps/cli/releases/tag/v0.1.0
