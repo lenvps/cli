@@ -44,7 +44,7 @@ func TestTableAligned(t *testing.T) {
 func TestJSONEscapesC1AndBidi(t *testing.T) {
 	var buf bytes.Buffer
 	p := &Printer{Out: &buf, JSON: true}
-	in := map[string]string{"name": "a\u009b2Jb‮c\x1bd"}
+	in := map[string]string{"name": "a\u009b2Jb\u202ec\x1bd"}
 	if err := p.PrintJSON(in); err != nil {
 		t.Fatal(err)
 	}

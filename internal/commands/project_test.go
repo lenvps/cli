@@ -181,14 +181,14 @@ func TestOpenURLs(t *testing.T) {
 func TestServerStringsAreSanitized(t *testing.T) {
 	e := newEnv(t)
 	e.login("")
-	evil := "Shop\x1b]8;;https://evil.example\x1b\\bấm\x1b]8;;\x1b\\\x1b]52;c;cm0gLXJmIH4=\x07\x1b[2J\rGIẢ‮"
+	evil := "Shop\x1b]8;;https://evil.example\x1b\\bấm\x1b]8;;\x1b\\\x1b]52;c;cm0gLXJmIH4=\x07\x1b[2J\rGIẢ\u202e"
 	e.json("GET /api/v1/workspaces", 200, map[string]any{"items": []map[string]string{{"id": wsID, "name": evil, "role": "owner", "status": "active"}}})
 	out, _, code := e.run("", "workspace", "list")
-	if code != 0 || strings.ContainsAny(out, "\x1b\x07\r‮") || !strings.Contains(out, "Shopbấm GIẢ") {
+	if code != 0 || strings.ContainsAny(out, "\x1b\x07\r\u202e") || !strings.Contains(out, "Shopbấm GIẢ") {
 		t.Fatalf("%q", out)
 	}
 	out, _, _ = e.run("", "workspace", "list", "--json")
-	if strings.ContainsAny(out, "\x1b\x07‮") {
+	if strings.ContainsAny(out, "\x1b\x07\u202e") {
 		t.Fatalf("JSON còn ký tự điều khiển thô: %q", out)
 	}
 	if decode(t, out)["items"].([]any)[0].(map[string]any)["name"] != evil {
