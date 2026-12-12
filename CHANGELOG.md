@@ -4,6 +4,11 @@ Ghi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản 
 
 ## [Chưa phát hành]
 
+### Thêm
+
+- `logs`: log chạy (mặc định, hoặc `--deploy`), log build (`--build`), log mạng (`--http`); `-f` theo dõi bằng long-poll, `--since`, `--filter`, `--status`, `--deployment`, `--json` in NDJSON. Bị 429, 503 khi theo dõi, hay khi đọc một lần mà đã lấy xong trang đầu, thì chờ theo `Retry-After` rồi đọc tiếp.
+- `deploy --wait` in log build ra stderr trong lúc chờ.
+
 ## [0.1.1] - 2026-12-12
 
 ### Thêm

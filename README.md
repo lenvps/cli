@@ -87,7 +87,7 @@ Trong CI không có file `.lenvps/project.json` (nó nằm trong `.gitignore`), 
     ./lenvps deploy --commit "$GITHUB_SHA" --wait --json
 ```
 
-`deploy --wait` thoát mã khác 0 nếu bản deploy hỏng, nên bước CI sẽ đỏ.
+`deploy --wait` in log build ra stderr trong lúc chờ, và thoát mã khác 0 nếu bản deploy hỏng, nên bước CI sẽ đỏ.
 
 ## Lệnh
 
@@ -98,10 +98,11 @@ Trong CI không có file `.lenvps/project.json` (nó nằm trong `.gitignore`), 
 | Service | `add --repo\|--image`, `service list\|use\|info\|set\|delete` |
 | Biến | `variables`, `variables --values`, `variables set\|delete\|import` |
 | Deploy | `deploy [--commit] [--wait]`, `redeploy`, `rollback [ID]`, `cancel [ID]`, `deployments` |
+| Log | `logs [--build\|--deploy\|--http] [-f] [--since] [--filter] [--status] [--deployment]` |
 | Mạng | `domain list\|add\|remove\|verify`, `tcp enable\|disable` |
 | Tiện ích | `doctor`, `upgrade`, `completion bash\|zsh\|fish\|powershell`, `version` |
 
-Chưa hỗ trợ vì API chưa có (gọi sẽ báo rõ và thoát mã 1): `logs`, `metrics`, `run`, `connect`, `ssh`, `db`, `up`, `usage`, `invoices`, `template`, `add --template`.
+Chưa hỗ trợ vì API chưa có (gọi sẽ báo rõ và thoát mã 1): `metrics`, `run`, `connect`, `ssh`, `db`, `up`, `usage`, `invoices`, `template`, `add --template`.
 
 Mọi lệnh có `--json` (kết quả ra stdout; lỗi ra stderr dạng `{"error", "code", "status"}`). Lệnh xoá hay mở cổng hỏi xác nhận; chạy không tương tác thì thêm `--yes`. Xem chi tiết: `lenvps <lệnh> --help`.
 
@@ -125,13 +126,13 @@ Thứ tự chọn đối tượng: cờ (`--project`…), rồi biến `LENVPS_*
 | 0 | Xong |
 | 1 | Lỗi (API, mạng, deploy hỏng, lệnh chưa hỗ trợ, `logout` chưa thu hồi được token trên máy chủ) |
 | 2 | Gõ sai lệnh, cờ hay đối số |
-| 130 | Bị ngắt bằng Ctrl-C |
+| 130 | Bị ngắt bằng Ctrl-C (trừ `logs -f`: Ctrl-C là cách dừng theo dõi, thoát mã 0) |
 
 ## Bảo mật
 
 - Token chỉ gửi tới địa chỉ API đã chọn, qua `https://` (TLS 1.2 trở lên, bộ mã AEAD). CLI không theo chuyển hướng sang host khác.
 - Token lưu riêng theo từng địa chỉ API: đổi `--api-url` không gửi token của máy chủ này sang máy chủ khác.
-- Mọi chữ đến từ máy chủ (tên, commit, thông báo lỗi) được lọc bỏ mã điều khiển terminal trước khi in: không xoá màn hình, đổi tiêu đề, ghi clipboard (OSC 52), giả link (OSC 8) hay ghi đè dòng bằng `\r` được. Với `--json`, ký tự điều khiển được escape.
+- Mọi chữ đến từ máy chủ (tên, commit, thông báo lỗi, log) được lọc bỏ mã điều khiển terminal trước khi in: không xoá màn hình, đổi tiêu đề, ghi clipboard (OSC 52), giả link (OSC 8) hay ghi đè dòng bằng `\r` được. Với `--json`, ký tự điều khiển được escape.
 - Bản phát hành build bằng module mật mã FIPS 140-3 của Go (`GOFIPS140=v1.0.0`) và chạy ở chế độ `fips140=on`.
 
 Báo lỗ hổng bảo mật: gửi riêng cho nhóm LenVPS, không mở issue công khai.
