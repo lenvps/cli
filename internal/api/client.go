@@ -131,6 +131,16 @@ func (c *Client) Delete(ctx context.Context, path string, q url.Values) error {
 	return c.Do(ctx, http.MethodDelete, path, q, nil, nil)
 }
 
+// GetOnce gửi một GET, không tự chờ khi bị 429: người gọi tự quyết (đọc log theo dõi thì chờ,
+// đọc một lần thì báo lỗi).
+func (c *Client) GetOnce(ctx context.Context, path string, q url.Values, out any) error {
+	resp, err := c.send(ctx, http.MethodGet, path, q, nil)
+	if err != nil {
+		return err
+	}
+	return c.finish(resp, out)
+}
+
 // Do gửi một request JSON, tự chờ và thử lại khi bị 429, giải mã phản hồi vào out.
 func (c *Client) Do(ctx context.Context, method, path string, q url.Values, body, out any) error {
 	payload, err := encodeBody(method, body)

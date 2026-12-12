@@ -16,8 +16,8 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// history đọc tối đa limit deployment của service ở môi trường, mới nhất trước.
-func history(a *app.App, t app.Target, limit int) ([]api.Deployment, error) {
+// History đọc tối đa limit deployment của service ở môi trường, mới nhất trước.
+func History(a *app.App, t app.Target, limit int) ([]api.Deployment, error) {
 	c, _ := a.Client()
 	q := url.Values{"environment_id": {t.EnvironmentID}, "limit": {strconv.Itoa(limit)}}
 	var l api.List[api.Deployment]
@@ -43,7 +43,7 @@ func deploymentsCmd(a *app.App) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			ds, err := history(a, t, limit)
+			ds, err := History(a, t, limit)
 			if err != nil {
 				return err
 			}
@@ -68,8 +68,8 @@ func printHistory(a *app.App, ds []api.Deployment) {
 	a.P.Table([]string{"ID", "TRẠNG THÁI", "COMMIT", "KÍCH HOẠT", "LÚC"}, rows)
 }
 
-// pick tìm deployment theo ID đầy đủ hoặc tiền tố (ít nhất 8 ký tự, như cột ID ở bảng).
-func pick(ds []api.Deployment, ref string) (api.Deployment, error) {
+// Pick tìm deployment theo ID đầy đủ hoặc tiền tố (ít nhất 8 ký tự, như cột ID ở bảng).
+func Pick(ds []api.Deployment, ref string) (api.Deployment, error) {
 	var hit []api.Deployment
 	for _, d := range ds {
 		if d.ID == ref || (len(ref) >= 8 && strings.HasPrefix(d.ID, ref)) {
@@ -95,7 +95,7 @@ func redeployCmd(a *app.App) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			ds, err := history(a, t, 100)
+			ds, err := History(a, t, 100)
 			if err != nil {
 				return err
 			}
@@ -133,7 +133,7 @@ func rollbackCmd(a *app.App) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			ds, err := history(a, t, 100)
+			ds, err := History(a, t, 100)
 			if err != nil {
 				return err
 			}
@@ -152,7 +152,7 @@ func rollbackCmd(a *app.App) *cobra.Command {
 // rollbackTarget: có ID thì dùng ID; không thì bản gần nhất từng chạy (superseded) trước bản đang chạy.
 func rollbackTarget(ds []api.Deployment, args []string) (api.Deployment, error) {
 	if len(args) == 1 {
-		return pick(ds, args[0])
+		return Pick(ds, args[0])
 	}
 	seenActive := false
 	for _, d := range ds {
@@ -177,7 +177,7 @@ func cancelCmd(a *app.App) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			ds, err := history(a, t, 100)
+			ds, err := History(a, t, 100)
 			if err != nil {
 				return err
 			}
@@ -200,7 +200,7 @@ func cancelCmd(a *app.App) *cobra.Command {
 
 func cancelTarget(ds []api.Deployment, args []string) (api.Deployment, error) {
 	if len(args) == 1 {
-		return pick(ds, args[0])
+		return Pick(ds, args[0])
 	}
 	for _, d := range ds {
 		if d.Running() {

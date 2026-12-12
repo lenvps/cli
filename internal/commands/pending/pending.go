@@ -9,7 +9,6 @@ import (
 )
 
 var planned = []struct{ name, short string }{
-	{"logs", "Log runtime, build, deploy, HTTP"},
 	{"metrics", "CPU, RAM, mạng, số lần khởi động lại"},
 	{"run", "Chạy lệnh trên máy mình với biến của service"},
 	{"connect", "Mở công cụ database qua cổng TCP"},

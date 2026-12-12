@@ -26,6 +26,8 @@ func Commands(a *app.App) []*cobra.Command {
 type waitFlags struct {
 	wait    bool
 	timeout time.Duration
+	// buildLog: in log build trong lúc chờ. Chỉ `deploy` bật: bản rollback dùng lại build cũ.
+	buildLog bool
 }
 
 func (w *waitFlags) register(cmd *cobra.Command) {
@@ -62,6 +64,7 @@ func deployCmd(a *app.App) *cobra.Command {
 	}
 	cmd.Flags().StringVar(&commit, "commit", "", "Mã commit đầy đủ 40 ký tự (mặc định: đầu nhánh của môi trường)")
 	w.register(cmd)
+	w.buildLog = true
 	a.AddTargetFlags(cmd, app.FlagProject|app.FlagEnvironment|app.FlagService)
 	return cmd
 }
@@ -75,7 +78,13 @@ func finish(a *app.App, c *api.Client, d api.Deployment, w waitFlags) error {
 		})
 	}
 	a.P.Notef("Deployment %s: %s", output.S(d.ID), output.S(cmdutil.Status(d.Status)))
-	final, err := Wait(a, c, d, w.timeout)
+	deadline := time.Now().Add(w.timeout)
+	if w.buildLog {
+		if err := followBuildLog(a, c, d.ID, deadline); err != nil {
+			return err
+		}
+	}
+	final, err := Wait(a, c, d, deadline)
 	if err != nil {
 		return err
 	}
@@ -92,10 +101,9 @@ func finish(a *app.App, c *api.Client, d api.Deployment, w waitFlags) error {
 	return nil
 }
 
-// Wait hỏi trạng thái cho tới khi deployment dừng hẳn, in mỗi lần đổi trạng thái ra stderr.
-// API chưa có log build/deploy nên chỉ in trạng thái.
-func Wait(a *app.App, c *api.Client, d api.Deployment, timeout time.Duration) (api.Deployment, error) {
-	deadline := time.Now().Add(timeout)
+// Wait hỏi trạng thái cho tới khi deployment dừng hẳn hoặc quá deadline, in mỗi lần đổi trạng
+// thái ra stderr.
+func Wait(a *app.App, c *api.Client, d api.Deployment, deadline time.Time) (api.Deployment, error) {
 	last := d.Status
 	for !d.Finished() {
 		if time.Now().After(deadline) {

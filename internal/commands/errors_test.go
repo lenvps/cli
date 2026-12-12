@@ -122,13 +122,13 @@ func TestEnvTokenUsedForCI(t *testing.T) {
 
 func TestPendingCommandsSayNotSupported(t *testing.T) {
 	e := newEnv(t)
-	for _, name := range []string{"logs", "run", "connect", "ssh", "db", "up", "usage", "invoices", "template", "metrics"} {
+	for _, name := range []string{"run", "connect", "ssh", "db", "up", "usage", "invoices", "template", "metrics"} {
 		_, errs, code := e.run("", name, "-s", "api", "--follow")
 		if code != 1 || !strings.Contains(errs, "chưa hỗ trợ") {
 			t.Fatalf("%s: %d %s", name, code, errs)
 		}
 	}
-	_, errs, _ := e.run("", "logs", "--json")
+	_, errs, _ := e.run("", "metrics", "--json")
 	if decode(t, errs)["code"] != "not_supported" {
 		t.Fatalf("%s", errs)
 	}

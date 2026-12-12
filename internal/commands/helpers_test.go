@@ -122,8 +122,14 @@ func (e *env) login(tokenID string) {
 // run chạy CLI và trả stdout, stderr, mã thoát. Mọi đầu ra được kiểm không chứa token.
 func (e *env) run(stdin string, args ...string) (string, string, int) {
 	e.t.Helper()
+	return e.runCtx(context.Background(), stdin, args...)
+}
+
+// runCtx như run, với ctx do test huỷ được (giả Ctrl-C).
+func (e *env) runCtx(ctx context.Context, stdin string, args ...string) (string, string, int) {
+	e.t.Helper()
 	var out, errb bytes.Buffer
-	a := app.New(context.Background(), strings.NewReader(stdin), &out, &errb)
+	a := app.New(ctx, strings.NewReader(stdin), &out, &errb)
 	a.Cwd = e.cwd
 	a.OpenBrowser = func(u string) error { e.opened = append(e.opened, u); return nil }
 	a.Sleep = func(_ context.Context, d time.Duration) error { e.sleeps = append(e.sleeps, d); return nil }

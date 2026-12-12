@@ -10,6 +10,7 @@ import (
 	"github.com/lenvps/cli/internal/commands/deploy"
 	"github.com/lenvps/cli/internal/commands/domain"
 	"github.com/lenvps/cli/internal/commands/environment"
+	"github.com/lenvps/cli/internal/commands/logs"
 	"github.com/lenvps/cli/internal/commands/pending"
 	"github.com/lenvps/cli/internal/commands/project"
 	"github.com/lenvps/cli/internal/commands/service"
@@ -70,6 +71,7 @@ func NewRoot(a *app.App) *cobra.Command {
 	add(root, groupService, service.Commands(a)...)
 	add(root, groupService, variable.Command(a))
 	add(root, groupDeploy, deploy.Commands(a)...)
+	add(root, groupDeploy, logs.Command(a))
 	add(root, groupNetwork, domain.Commands(a)...)
 	add(root, groupTools, tools.Commands(a, root)...)
 	add(root, groupLater, pending.Commands(a)...)

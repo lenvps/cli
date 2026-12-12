@@ -21,9 +21,11 @@ type Error struct {
 	Field     string `json:"field,omitempty"`
 	RequestID string `json:"request_id,omitempty"`
 	// ReauthURL đã kiểm cùng origin với API; rỗng nếu máy chủ không trả hoặc trả link lạ.
-	ReauthURL  string        `json:"reauth_url,omitempty"`
-	RetryAfter time.Duration `json:"-"`
-	hint       string
+	ReauthURL string `json:"reauth_url,omitempty"`
+	// RetryAfter: thời gian chờ của 429, 503 (thiếu header thì 2 giây; retryAfterSet cho biết có header).
+	RetryAfter    time.Duration `json:"-"`
+	retryAfterSet bool
+	hint          string
 }
 
 // Mã lỗi của API.
@@ -33,7 +35,12 @@ const (
 	CodeRateLimited        = "rate_limited"
 	CodeNotFound           = "not_found"
 	CodeWorkspaceSuspended = "workspace_suspended"
+	CodeLogsUnavailable    = "logs_unavailable"
 )
+
+// ServerRetryAfter trả thời gian chờ máy chủ ghi trong Retry-After; ok = false khi không có header
+// hợp lệ, để người gọi tự chọn mặc định.
+func (e *Error) ServerRetryAfter() (d time.Duration, ok bool) { return e.RetryAfter, e.retryAfterSet }
 
 func (e *Error) Error() string {
 	msg := termsafe.Line(e.Message)
@@ -107,8 +114,11 @@ func (c *Client) readError(resp *http.Response) error {
 		}
 	}
 	e.RequestID = truncate(e.RequestID, 100)
-	if resp.StatusCode == http.StatusTooManyRequests {
-		e.RetryAfter = retryAfter(resp.Header.Get("Retry-After"), time.Now())
+	if resp.StatusCode == http.StatusTooManyRequests || resp.StatusCode == http.StatusServiceUnavailable {
+		e.RetryAfter, e.retryAfterSet = parseRetryAfter(resp.Header.Get("Retry-After"), time.Now())
+		if !e.retryAfterSet {
+			e.RetryAfter = defaultRetryAfter
+		}
 	}
 	e.hint = c.hint(e)
 	return e
@@ -137,19 +147,26 @@ func (c *Client) hint(e *Error) string {
 	return ""
 }
 
+// defaultRetryAfter: chờ bao lâu khi Retry-After thiếu hay hỏng.
+const defaultRetryAfter = 2 * time.Second
+
 // retryAfter đọc Retry-After dạng số giây hoặc ngày giờ HTTP. Thiếu hay hỏng thì chờ 2 giây.
 func retryAfter(v string, now time.Time) time.Duration {
+	if d, ok := parseRetryAfter(v, now); ok {
+		return d
+	}
+	return defaultRetryAfter
+}
+
+func parseRetryAfter(v string, now time.Time) (time.Duration, bool) {
 	v = strings.TrimSpace(v)
 	if n, err := strconv.Atoi(v); err == nil && n >= 0 {
-		return time.Duration(min(n, 24*3600)) * time.Second
+		return time.Duration(min(n, 24*3600)) * time.Second, true
 	}
 	if t, err := http.ParseTime(v); err == nil {
-		if d := t.Sub(now); d > 0 {
-			return d
-		}
-		return 0
+		return max(t.Sub(now), 0), true
 	}
-	return 2 * time.Second
+	return 0, false
 }
 
 func truncate(s string, n int) string {

@@ -46,6 +46,8 @@ type Filter struct {
 	lineLen   int
 	truncated bool
 	partial   []byte // byte UTF-8 chưa đủ của đoạn trước
+	// dropZeroWidth: bỏ cả ký tự rộng 0 ở ModeText (dòng log, xem LogText).
+	dropZeroWidth bool
 }
 
 // NewFilter tạo bộ lọc. keepSGR chỉ có tác dụng ở ModeText.
@@ -62,6 +64,14 @@ func Line(s string) string {
 // Text lọc văn bản nhiều dòng; keepSGR giữ mã màu.
 func Text(s string, keepSGR bool) string {
 	f := NewFilter(ModeText, keepSGR)
+	return string(f.Flush(f.Append(nil, []byte(s))))
+}
+
+// LogText lọc một dòng log như Text, bỏ thêm ký tự rộng 0: log không cần chúng, còn giữ lại thì
+// chữ hiện ra khác chữ thật khi đọc, tìm hay chép.
+func LogText(s string, keepSGR bool) string {
+	f := NewFilter(ModeText, keepSGR)
+	f.dropZeroWidth = true
 	return string(f.Flush(f.Append(nil, []byte(s))))
 }
 
@@ -155,7 +165,7 @@ func (f *Filter) ground(dst []byte, r rune) []byte {
 		return f.emit(dst, '\t')
 	case r < 0x20 || (r >= 0x7f && r <= 0x9f):
 		return dst // C0, DEL, C1 còn lại
-	case hidden(r, f.mode):
+	case f.hidden(r):
 		return dst
 	}
 	return f.emit(dst, r)
@@ -273,15 +283,15 @@ func (f *Filter) emit(dst []byte, r rune) []byte {
 	return utf8.AppendRune(dst, r)
 }
 
-// hidden: ký tự làm chữ hiện ra khác chữ thật. Trường một dòng bỏ cả ký tự rộng 0.
-func hidden(r rune, mode Mode) bool {
+// hidden: ký tự làm chữ hiện ra khác chữ thật. Trường một dòng (và dòng log) bỏ cả ký tự rộng 0.
+func (f *Filter) hidden(r rune) bool {
 	switch {
 	case r == 0x061c, r == 0x200e, r == 0x200f, // ALM, LRM, RLM
 		r >= 0x202a && r <= 0x202e, // LRE…RLO
 		r >= 0x2066 && r <= 0x2069, // LRI…PDI
 		r == 0x2028, r == 0x2029:   // tách dòng, tách đoạn Unicode
 		return true
-	case mode == ModeLine && (r == 0x200b || r == 0x200c || r == 0x200d || r == 0xfeff || (r >= 0x2060 && r <= 0x2064)):
+	case (f.mode == ModeLine || f.dropZeroWidth) && (r == 0x200b || r == 0x200c || r == 0x200d || r == 0xfeff || (r >= 0x2060 && r <= 0x2064)):
 		return true
 	}
 	return false
