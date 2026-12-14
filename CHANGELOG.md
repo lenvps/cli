@@ -4,8 +4,11 @@ Ghi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản 
 
 ## [Chưa phát hành]
 
+## [0.2.0] - 2026-12-15
+
 ### Thêm
 
+- File build sẵn cho macOS, Linux, Windows (amd64, arm64) trên GitHub Releases, kèm `manifest.json` ký Ed25519: `lenvps upgrade` tự nâng cấp được.
 - `logs`: log chạy (mặc định, hoặc `--deploy`), log build (`--build`), log mạng (`--http`); `-f` theo dõi bằng long-poll, `--since`, `--filter`, `--status`, `--deployment`, `--json` in NDJSON. Bị 429, 503 khi theo dõi, hay khi đọc một lần mà đã lấy xong trang đầu, thì chờ theo `Retry-After` rồi đọc tiếp.
 - `deploy --wait` in log build ra stderr trong lúc chờ.
 
@@ -36,6 +39,7 @@ Bản thử đầu tiên. Mới test với API giả (`httptest`), chưa chạy 
 - `logs`, `metrics`, `run`, `connect`, `ssh`, `db`, `up`, `usage`, `invoices`, `template`, `add --template`: chờ API.
 - Chưa có file build sẵn và chưa ký phát hành (chưa có khoá ký).
 
-[Chưa phát hành]: https://github.com/lenvps/cli/compare/v0.1.1...HEAD
+[Chưa phát hành]: https://github.com/lenvps/cli/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/lenvps/cli/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/lenvps/cli/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/lenvps/cli/releases/tag/v0.1.0
