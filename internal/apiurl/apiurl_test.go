@@ -64,7 +64,7 @@ func TestResolveOrder(t *testing.T) {
 
 func TestSafeLink(t *testing.T) {
 	base, _ := url.Parse("https://app.lenvps.vn")
-	if u, err := SafeLink(base, "/auth/google/reauth?next=/cli"); err != nil || u.String() != "https://app.lenvps.vn/auth/google/reauth?next=/cli" {
+	if u, err := SafeLink(base, "/cli?next=/account"); err != nil || u.String() != "https://app.lenvps.vn/cli?next=/account" {
 		t.Fatalf("link tương đối: %v %v", u, err)
 	}
 	for _, bad := range []string{"https://evil.example/cli", "//evil.example/x", "http://app.lenvps.vn/cli", "https://u:p@app.lenvps.vn/"} {

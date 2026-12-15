@@ -13,15 +13,13 @@ import (
 	"github.com/lenvps/cli/internal/termsafe"
 )
 
-// Error là phản hồi lỗi của API (docs/API.md mục 1): { error, code, field, reauth_url }.
+// Error là phản hồi lỗi của API (docs/API.md mục 1): { error, code, field }.
 type Error struct {
 	Status    int    `json:"status"`
 	Code      string `json:"code,omitempty"`
 	Message   string `json:"error,omitempty"`
 	Field     string `json:"field,omitempty"`
 	RequestID string `json:"request_id,omitempty"`
-	// ReauthURL đã kiểm cùng origin với API; rỗng nếu máy chủ không trả hoặc trả link lạ.
-	ReauthURL string `json:"reauth_url,omitempty"`
 	// RetryAfter: thời gian chờ của 429, 503 (thiếu header thì 2 giây; retryAfterSet cho biết có header).
 	RetryAfter    time.Duration `json:"-"`
 	retryAfterSet bool
@@ -78,7 +76,7 @@ func defaultMessage(status int) string {
 	case http.StatusRequestEntityTooLarge:
 		return "Dữ liệu gửi lên quá lớn"
 	case http.StatusPreconditionRequired:
-		return "Việc này cần đăng nhập Google lại"
+		return "Việc này cần xác nhận bằng mã 2 lớp trên web"
 	case http.StatusTooManyRequests:
 		return "Gọi quá nhanh"
 	}
@@ -98,7 +96,6 @@ func (c *Client) readError(resp *http.Response) error {
 		Error     string `json:"error"`
 		Code      string `json:"code"`
 		Field     string `json:"field"`
-		ReauthURL string `json:"reauth_url"`
 		RequestID string `json:"request_id"`
 	}
 	// Phản hồi không phải JSON (trang HTML của proxy…) thì chỉ dùng mã HTTP.
@@ -106,11 +103,6 @@ func (c *Client) readError(resp *http.Response) error {
 		e.Message, e.Code, e.Field = truncate(body.Error, 500), truncate(body.Code, 64), truncate(body.Field, 64)
 		if body.RequestID != "" {
 			e.RequestID = body.RequestID
-		}
-		if body.ReauthURL != "" {
-			if u, err := apiurl.SafeLink(c.base, body.ReauthURL); err == nil {
-				e.ReauthURL = u.String()
-			}
 		}
 	}
 	e.RequestID = truncate(e.RequestID, 100)
@@ -133,11 +125,7 @@ func (c *Client) hint(e *Error) string {
 		}
 		return "Chạy `lenvps login` để đăng nhập lại"
 	case http.StatusPreconditionRequired:
-		link := e.ReauthURL
-		if link == "" {
-			link = apiurl.Origin(c.base)
-		}
-		return "Mở " + link + " trên trình duyệt, đăng nhập Google lại, rồi chạy lại lệnh này (trong 10 phút)"
+		return "Làm việc này trên web: " + apiurl.Origin(c.base)
 	case http.StatusTooManyRequests:
 		return fmt.Sprintf("Thử lại sau %d giây", int(e.RetryAfter.Round(time.Second)/time.Second))
 	}

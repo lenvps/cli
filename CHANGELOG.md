@@ -4,6 +4,10 @@ Ghi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản 
 
 ## [Chưa phát hành]
 
+### Sửa
+
+- Bỏ lời nhắc "đăng nhập Google lại" ở `service delete`, `tcp enable`, `variables --values`: token dòng lệnh không bị hỏi lại, và LenVPS đã thay bước đó bằng mã 2 lớp trên web. Lỗi dạng JSON không còn trường `reauth_url`.
+
 ## [0.2.0] - 2026-12-15
 
 ### Thêm

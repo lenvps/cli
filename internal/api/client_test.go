@@ -58,10 +58,7 @@ func TestErrorMapping(t *testing.T) {
 			w.Write([]byte(`{"error":"Phiên hết hạn","code":"unauthenticated"}`))
 		case "/api/v1/428":
 			w.WriteHeader(428)
-			w.Write([]byte(`{"error":"Cần đăng nhập lại","code":"reauth_required","reauth_url":"/auth/google/reauth?next=/cli"}`))
-		case "/api/v1/428evil":
-			w.WriteHeader(428)
-			w.Write([]byte(`{"error":"x","code":"reauth_required","reauth_url":"https://evil.example/login"}`))
+			w.Write([]byte(`{"error":"Cần mã 2 lớp","code":"reauth_required"}`))
 		case "/api/v1/500":
 			w.WriteHeader(500)
 			w.Write([]byte(`<html>proxy</html>`))
@@ -85,12 +82,8 @@ func TestErrorMapping(t *testing.T) {
 	}
 
 	err = c.Get(ctx, "/api/v1/428", nil, nil)
-	if !errors.As(err, &ae) || ae.ReauthURL != srv.URL+"/auth/google/reauth?next=/cli" || !strings.Contains(err.Error(), ae.ReauthURL) {
-		t.Fatalf("428: %v (%q)", err, ae.ReauthURL)
-	}
-	err = c.Get(ctx, "/api/v1/428evil", nil, nil)
-	if !errors.As(err, &ae) || ae.ReauthURL != "" || strings.Contains(err.Error(), "evil.example") {
-		t.Fatalf("428 link lạ phải bị bỏ: %v", err)
+	if !errors.As(err, &ae) || ae.Code != CodeReauthRequired || !strings.Contains(err.Error(), srv.URL) {
+		t.Fatalf("428: %v", err)
 	}
 
 	err = c.Get(ctx, "/api/v1/500", nil, nil)

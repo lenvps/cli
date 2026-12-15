@@ -33,10 +33,10 @@ func TestReauthRequired428(t *testing.T) {
 	e.linked(true)
 	e.project()
 	e.json("GET /api/v1/services/"+svcID, 200, map[string]any{"id": svcID, "slug": "api"})
-	e.json("DELETE /api/v1/services/"+svcID, 428, map[string]string{"error": "Cần đăng nhập lại", "code": "reauth_required", "reauth_url": "/auth/google/reauth?next=/projects"})
+	e.json("DELETE /api/v1/services/"+svcID, 428, map[string]string{"error": "Cần mã 2 lớp", "code": "reauth_required"})
 
 	_, errs, code := e.run("", "service", "delete", "--yes")
-	if code != 1 || !strings.Contains(errs, e.srv.URL+"/auth/google/reauth?next=/projects") || !strings.Contains(errs, "đăng nhập Google lại") {
+	if code != 1 || !strings.Contains(errs, e.srv.URL) || !strings.Contains(errs, "Cần mã 2 lớp") {
 		t.Fatalf("%d %s", code, errs)
 	}
 	// --json: lỗi dạng JSON trên stderr, stdout trống.
@@ -45,7 +45,7 @@ func TestReauthRequired428(t *testing.T) {
 		t.Fatalf("%d stdout=%q", code, out)
 	}
 	m := decode(t, errs)
-	if m["code"] != "reauth_required" || m["status"] != float64(428) || m["reauth_url"] != e.srv.URL+"/auth/google/reauth?next=/projects" {
+	if m["code"] != "reauth_required" || m["status"] != float64(428) {
 		t.Fatalf("%s", errs)
 	}
 }

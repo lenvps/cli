@@ -67,14 +67,13 @@ type jsonError struct {
 	Status    int    `json:"status,omitempty"`
 	Field     string `json:"field,omitempty"`
 	RequestID string `json:"request_id,omitempty"`
-	ReauthURL string `json:"reauth_url,omitempty"`
 }
 
 func errorJSON(err error) jsonError {
 	j := jsonError{Error: err.Error()}
 	var ae *api.Error
 	if errors.As(err, &ae) {
-		j.Code, j.Status, j.Field, j.RequestID, j.ReauthURL = ae.Code, ae.Status, ae.Field, ae.RequestID, ae.ReauthURL
+		j.Code, j.Status, j.Field, j.RequestID = ae.Code, ae.Status, ae.Field, ae.RequestID
 	}
 	var ue *cmdutil.UsageError
 	if errors.As(err, &ue) {

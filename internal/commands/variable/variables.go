@@ -26,7 +26,7 @@ func Command(a *app.App) *cobra.Command {
 		Aliases: []string{"vars", "variable", "var"},
 		Short:   "Biến của service: list (chỉ tên), set, delete, import",
 		Long: "Biến môi trường của service ở một môi trường.\n\n" +
-			"Mặc định chỉ in tên biến. --values in cả giá trị: cần vai trò admin, có thể phải đăng nhập Google lại trên web, và mỗi lần xem được ghi kiểm toán.",
+			"Mặc định chỉ in tên biến. --values in cả giá trị: cần vai trò admin, và mỗi lần xem được ghi kiểm toán.",
 		RunE: func(*cobra.Command, []string) error { return runList(a, values) },
 	}
 	cmd.Flags().BoolVar(&values, "values", false, "In cả giá trị (bí mật!)")

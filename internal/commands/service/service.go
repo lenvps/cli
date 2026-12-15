@@ -37,7 +37,7 @@ func serviceCmd(a *app.App) *cobra.Command {
 			`  lenvps service set --start-command '["node","server.js"]'`,
 		RunE: func(c *cobra.Command, _ []string) error { return runSet(a, c, &cf) }}
 	cf.register(set)
-	del := &cobra.Command{Use: "delete", Aliases: []string{"rm"}, Short: "Xoá service (cần đăng nhập Google lại trên web)",
+	del := &cobra.Command{Use: "delete", Aliases: []string{"rm"}, Short: "Xoá service",
 		RunE: func(*cobra.Command, []string) error { return runDelete(a) }}
 	for _, c := range []*cobra.Command{cmd, list, use} {
 		a.AddTargetFlags(c, app.FlagProject)

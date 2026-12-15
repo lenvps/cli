@@ -12,7 +12,7 @@ func tcpCmd(a *app.App) *cobra.Command {
 		Use:   "tcp",
 		Short: "Bật, tắt cổng TCP công khai của service (database…)",
 	}
-	enable := &cobra.Command{Use: "enable", Short: "Mở cổng TCP ra Internet (cần đăng nhập Google lại trên web)",
+	enable := &cobra.Command{Use: "enable", Short: "Mở cổng TCP ra Internet",
 		RunE: func(*cobra.Command, []string) error { return runTCP(a, true) }}
 	disable := &cobra.Command{Use: "disable", Short: "Đóng cổng TCP",
 		RunE: func(*cobra.Command, []string) error { return runTCP(a, false) }}
