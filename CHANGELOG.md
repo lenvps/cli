@@ -4,6 +4,8 @@ Ghi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản 
 
 ## [Chưa phát hành]
 
+## [0.2.1] - 2026-12-21
+
 ### Sửa
 
 - Bỏ lời nhắc "đăng nhập Google lại" ở `service delete`, `tcp enable`, `variables --values`: token dòng lệnh không bị hỏi lại, và LenVPS đã thay bước đó bằng mã 2 lớp trên web. Lỗi dạng JSON không còn trường `reauth_url`.
@@ -43,7 +45,8 @@ Bản thử đầu tiên. Mới test với API giả (`httptest`), chưa chạy 
 - `logs`, `metrics`, `run`, `connect`, `ssh`, `db`, `up`, `usage`, `invoices`, `template`, `add --template`: chờ API.
 - Chưa có file build sẵn và chưa ký phát hành (chưa có khoá ký).
 
-[Chưa phát hành]: https://github.com/lenvps/cli/compare/v0.2.0...HEAD
+[Chưa phát hành]: https://github.com/lenvps/cli/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/lenvps/cli/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/lenvps/cli/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/lenvps/cli/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/lenvps/cli/releases/tag/v0.1.0
