@@ -1,6 +1,6 @@
 # lenvps
 
-Dòng lệnh của [LenVPS](https://app.lenvps.vn): tạo project, đặt biến, deploy, quản lý domain từ terminal hay từ CI. CLI chỉ gọi API công khai `/api/v1` của LenVPS, không chứa bí mật nào, và không gửi số liệu sử dụng.
+Dòng lệnh của [LenVPS](https://app.lenvps.com): tạo project, đặt biến, deploy, quản lý domain từ terminal hay từ CI. CLI chỉ gọi API công khai `/api/v1` của LenVPS, không chứa bí mật nào, và không gửi số liệu sử dụng.
 
 ## Cài đặt
 
@@ -111,7 +111,7 @@ Mọi lệnh có `--json` (kết quả ra stdout; lỗi ra stderr dạng `{"erro
 | Biến | Ý nghĩa |
 | --- | --- |
 | `LENVPS_TOKEN` | Token project cho CI (`lvp_…`). Ưu tiên hơn token đăng nhập |
-| `LENVPS_API_URL` | Địa chỉ API, mặc định `https://app.lenvps.vn`. Chỉ nhận `https://`, trừ `http://localhost` và `http://127.0.0.1` (máy dev, ví dụ `http://localhost:3200`) |
+| `LENVPS_API_URL` | Địa chỉ API, mặc định `https://app.lenvps.com`. Chỉ nhận `https://`, trừ `http://localhost` và `http://127.0.0.1` (máy dev, ví dụ `http://localhost:3200`) |
 | `LENVPS_WORKSPACE`, `LENVPS_PROJECT`, `LENVPS_ENVIRONMENT`, `LENVPS_SERVICE` | Chọn đối tượng (ID hoặc slug), thay cho file link |
 | `LENVPS_CONFIG_DIR` | Thư mục cấu hình, mặc định `~/.config/lenvps` |
 | `LENVPS_NO_KEYRING=1` | Không dùng kho khoá, lưu token vào file `0600` |

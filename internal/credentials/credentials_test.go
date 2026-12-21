@@ -12,7 +12,7 @@ import (
 	"github.com/zalando/go-keyring"
 )
 
-const origin = "https://app.lenvps.vn"
+const origin = "https://app.lenvps.com"
 
 var (
 	cliTok  = PrefixCLI + strings.Repeat("A", 43)

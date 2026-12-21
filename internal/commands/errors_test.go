@@ -74,7 +74,7 @@ func TestRateLimited429Waits(t *testing.T) {
 func TestInsecureAPIURLRejected(t *testing.T) {
 	e := newEnv(t)
 	e.login("")
-	for _, u := range []string{"http://app.lenvps.vn", "http://192.168.1.10:3200", "http://localhost.evil.example"} {
+	for _, u := range []string{"http://app.lenvps.com", "http://192.168.1.10:3200", "http://localhost.evil.example"} {
 		_, errs, code := e.run("", "--api-url", u, "whoami")
 		if code != 1 || !strings.Contains(errs, "https://") {
 			t.Fatalf("%s: %d %s", u, code, errs)

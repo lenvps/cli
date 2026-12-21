@@ -7,8 +7,8 @@ import (
 
 func TestParseAccepts(t *testing.T) {
 	cases := map[string]string{
-		"https://app.lenvps.vn":    "https://app.lenvps.vn",
-		"https://APP.lenvps.vn/":   "https://app.lenvps.vn",
+		"https://app.lenvps.com":   "https://app.lenvps.com",
+		"https://APP.lenvps.com/":  "https://app.lenvps.com",
 		"http://localhost:3200":    "http://localhost:3200",
 		"http://127.0.0.1:3200/":   "http://127.0.0.1:3200",
 		"http://[::1]:3200":        "http://[::1]:3200",
@@ -28,16 +28,16 @@ func TestParseAccepts(t *testing.T) {
 
 func TestParseRejects(t *testing.T) {
 	for _, in := range []string{
-		"http://app.lenvps.vn",          // http tới host thật
+		"http://app.lenvps.com",         // http tới host thật
 		"http://localhost.evil.example", // giả localhost
 		"http://127.0.0.1.nip.io",
 		"http://10.0.0.5:3200",
-		"ftp://app.lenvps.vn",
-		"app.lenvps.vn",
-		"https://user:pass@app.lenvps.vn",
-		"https://app.lenvps.vn/api",
-		"https://app.lenvps.vn?x=1",
-		"https://app.lenvps.vn:99999",
+		"ftp://app.lenvps.com",
+		"app.lenvps.com",
+		"https://user:pass@app.lenvps.com",
+		"https://app.lenvps.com/api",
+		"https://app.lenvps.com?x=1",
+		"https://app.lenvps.com:99999",
 		"javascript:alert(1)",
 		"",
 	} {
@@ -63,11 +63,11 @@ func TestResolveOrder(t *testing.T) {
 }
 
 func TestSafeLink(t *testing.T) {
-	base, _ := url.Parse("https://app.lenvps.vn")
-	if u, err := SafeLink(base, "/cli?next=/account"); err != nil || u.String() != "https://app.lenvps.vn/cli?next=/account" {
+	base, _ := url.Parse("https://app.lenvps.com")
+	if u, err := SafeLink(base, "/cli?next=/account"); err != nil || u.String() != "https://app.lenvps.com/cli?next=/account" {
 		t.Fatalf("link tương đối: %v %v", u, err)
 	}
-	for _, bad := range []string{"https://evil.example/cli", "//evil.example/x", "http://app.lenvps.vn/cli", "https://u:p@app.lenvps.vn/"} {
+	for _, bad := range []string{"https://evil.example/cli", "//evil.example/x", "http://app.lenvps.com/cli", "https://u:p@app.lenvps.com/"} {
 		if _, err := SafeLink(base, bad); err == nil {
 			t.Errorf("SafeLink(%q) phải bị từ chối", bad)
 		}

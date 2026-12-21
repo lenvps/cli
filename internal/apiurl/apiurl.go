@@ -10,7 +10,7 @@ import (
 )
 
 // Default là địa chỉ của LenVPS.
-const Default = "https://app.lenvps.vn"
+const Default = "https://app.lenvps.com"
 
 // EnvVar đổi địa chỉ API (ví dụ máy dev http://localhost:3200).
 const EnvVar = "LENVPS_API_URL"
@@ -35,7 +35,7 @@ func Parse(raw string) (*url.URL, error) {
 	raw = strings.TrimRight(strings.TrimSpace(raw), "/")
 	u, err := url.Parse(raw)
 	if err != nil || u.Opaque != "" || u.Host == "" {
-		return nil, errors.New("địa chỉ API không hợp lệ, ví dụ đúng: https://app.lenvps.vn")
+		return nil, errors.New("địa chỉ API không hợp lệ, ví dụ đúng: https://app.lenvps.com")
 	}
 	if u.User != nil {
 		return nil, errors.New("địa chỉ API không được chứa tên đăng nhập hay mật khẩu")

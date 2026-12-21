@@ -51,7 +51,7 @@ func NewRoot(a *app.App) *cobra.Command {
 	}
 	pf := root.PersistentFlags()
 	pf.BoolVar(&a.JSON, "json", false, "In kết quả dạng JSON (cho script)")
-	pf.StringVar(&a.APIURL, "api-url", "", "Địa chỉ API (mặc định https://app.lenvps.vn; hoặc biến LENVPS_API_URL)")
+	pf.StringVar(&a.APIURL, "api-url", "", "Địa chỉ API (mặc định https://app.lenvps.com; hoặc biến LENVPS_API_URL)")
 	pf.BoolVarP(&a.Yes, "yes", "y", false, "Không hỏi xác nhận (dùng trong script)")
 	pf.BoolP("help", "h", false, "Xem hướng dẫn")
 
