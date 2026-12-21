@@ -4,6 +4,12 @@ Ghi theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), phiên bản 
 
 ## [Chưa phát hành]
 
+## [0.2.2] - 2026-12-21
+
+### Sửa
+
+- Địa chỉ API mặc định là `https://app.lenvps.com`. Bản cũ gọi `app.lenvps.vn`, địa chỉ chưa hoạt động, nên `lenvps login` lỗi nếu không đặt `LENVPS_API_URL`.
+
 ## [0.2.1] - 2026-12-21
 
 ### Sửa
@@ -45,7 +51,8 @@ Bản thử đầu tiên. Mới test với API giả (`httptest`), chưa chạy 
 - `logs`, `metrics`, `run`, `connect`, `ssh`, `db`, `up`, `usage`, `invoices`, `template`, `add --template`: chờ API.
 - Chưa có file build sẵn và chưa ký phát hành (chưa có khoá ký).
 
-[Chưa phát hành]: https://github.com/lenvps/cli/compare/v0.2.1...HEAD
+[Chưa phát hành]: https://github.com/lenvps/cli/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/lenvps/cli/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/lenvps/cli/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/lenvps/cli/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/lenvps/cli/compare/v0.1.0...v0.1.1
